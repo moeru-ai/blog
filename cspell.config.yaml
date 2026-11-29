@@ -5,21 +5,29 @@ dictionaries: []
 words:
   - agentic
   - AIAIAI
+  - AIRI
   - arktype
   - ayaka
   - deepdml
   - deepseek
+  - dspark
+  - gguf
   - Granularities
   - kizuna
   - lume
   - metas
   - mirai
+  - mmproj
   - moeru
   - neko
+  - NVFP
   - ollama
   - Speaches
+  - Unsloth
   - unspeech
   - valibot
+  - Verre
+  - vllm
   - xenova
   - xsai
   - xsschema
