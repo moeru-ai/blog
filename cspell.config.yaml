@@ -14,6 +14,7 @@ words:
   - gguf
   - Granularities
   - kizuna
+  - kwaa
   - lume
   - metas
   - mirai
@@ -22,6 +23,7 @@ words:
   - neko
   - NVFP
   - ollama
+  - ravu
   - Speaches
   - Unsloth
   - unspeech
