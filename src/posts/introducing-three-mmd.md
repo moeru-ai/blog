@@ -6,7 +6,12 @@ tags:
   - Announcements
 metas:
   description: Modern MMD support for Three.js with WebGPU and worker physics.
+  image: /images/three-mmd-cover.png
 ---
+
+![Tda Hatsune Miku V4X rendered with @moeru/three-mmd](/images/three-mmd-cover.png)
+
+> *Model: [Tda式初音ミクV4X](https://bowlroll.net/file/146088); Motion: [WAVEFILE](https://www.nicovideo.jp/watch/sm13147122).*
 
 Three.js removed `MMDLoader` and `MMDAnimationHelper` from its addons after r171. When we needed MMD characters for [Project AIRI](https://github.com/moeru-ai/airi), we wanted something lightweight that works like native Three.js: standard `SkinnedMesh` objects, standard `AnimationClip` tracks, and opt-in physics you can move off the main thread.
 
@@ -99,6 +104,8 @@ The worker backend uses `SharedArrayBuffer` when the page is cross-origin isolat
 
 When you want an even smaller setup and do not need rigid-body-to-rigid-body contacts, `@moeru/three-mmd-physics-springbone` (~3.8 kB gzipped, backed by `@pixiv/three-vrm-springbone`) derives Verlet spring chains, damping, stiffness, swing limits, and sphere/capsule colliders directly from the PMX physics data with zero configuration. You can also supply a custom solver via `PhysicsService` and `createPhysicsPlugin()`.
 
+![MMDAmmoPlugin rigid bodies compared with MMDSpringBonePlugin joints and colliders](/images/three-mmd-physics.png)
+
 ## Comparison
 
 Two other active libraries bring MMD to modern Three.js:
@@ -121,3 +128,8 @@ pnpm add -D @types/three
 ```
 
 Guides and API examples live at <https://three-mmd.moeru.ai>, and the source is at [`moeru-ai/three-mmd`](https://github.com/moeru-ai/three-mmd) under the MIT license.
+
+## Acknowledgements
+
+- **[noname0310/babylon-mmd](https://github.com/noname0310/babylon-mmd)** for the PMX, PMD, VMD, and VPD parsers and MMD solver reference.
+- **[takahirox](https://github.com/takahirox)** for authoring the original Three.js `MMDLoader` addons that this ecosystem grew out of.
