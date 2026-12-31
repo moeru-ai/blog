@@ -1,5 +1,5 @@
 ---
-title: 'Introducing @moeru/three-mmd, modern MMD support for Three.js'
+title: 'Introducing @moeru/three-mmd: modern MMD support for Three.js'
 date: 2026-12-31
 author: 藍+85CD
 tags:
@@ -8,9 +8,9 @@ metas:
   description: Modern MMD support for Three.js with WebGPU and worker physics.
 ---
 
-Three.js removed `MMDLoader` and `MMDAnimationHelper` from its addons after r171. When we needed MMD characters for [Project AIRI](https://github.com/moeru-ai/airi), we wanted something lightweight that works like native Three.js (`>= 0.187.0`): standard `SkinnedMesh` objects, standard `AnimationClip` tracks, and opt-in physics you can move off the main thread.
+Three.js removed `MMDLoader` and `MMDAnimationHelper` from its addons after r171. When we needed MMD characters for [Project AIRI](https://github.com/moeru-ai/airi), we wanted something lightweight that works like native Three.js: standard `SkinnedMesh` objects, standard `AnimationClip` tracks, and opt-in physics you can move off the main thread.
 
-**[three-mmd](https://github.com/moeru-ai/three-mmd)** is that library. The core package has no runtime dependencies besides `three` (~40 kB gzipped) and splits physics into separate opt-in plugins:
+**[three-mmd](https://github.com/moeru-ai/three-mmd)** is that library. The core package (~40 kB gzipped) has no runtime dependencies besides `three` (`>= 0.187.0`) and splits physics into separate opt-in plugins:
 
 - [`@moeru/three-mmd`](https://www.npmjs.com/package/@moeru/three-mmd): PMX/PMD/VMD/VPD loaders, PMX runtime solvers, and WebGL/WebGPU toon materials.
 - [`@moeru/three-mmd-physics-ammo`](https://www.npmjs.com/package/@moeru/three-mmd-physics-ammo): Bullet rigid-body physics on the main thread or in a Web Worker.
@@ -31,7 +31,10 @@ const timer = new Timer()
 
 mixer.clipAction(buildAnimation(vmd, mmd.mesh)).play()
 
-const update = () => mmd.updateWithMixer(timer.getDelta(), mixer)
+const update = () => {
+  timer.update()
+  mmd.updateWithMixer(timer.getDelta(), mixer)
+}
 ```
 
 `mmd.mesh` is a regular `SkinnedMesh` and `buildAnimation()` returns a regular `AnimationClip`. Blending between idle, talk, and gesture animations uses `action.crossFadeTo()` directly.
@@ -72,7 +75,7 @@ const loader = new MMDLoader().register(parser => new MMDMaterialPlugin(parser, 
   materialType: MMDToonNodeMaterial,
 }))
 
-const mmd = await loader.loadAsync('/models/miku_v2.pmd')
+const mmd = await loader.loadAsync('/models/miku.pmx')
 ```
 
 ## Opt-in physics
@@ -87,14 +90,14 @@ import { MMDAmmoWorkerPlugin } from '@moeru/three-mmd-physics-ammo'
 
 const mmd = await new MMDLoader()
   .register(MMDAmmoWorkerPlugin)
-  .loadAsync('/models/miku_v2.pmd')
+  .loadAsync('/models/miku.pmx')
 
 mmd.warmupPhysics()
 ```
 
 The worker backend uses `SharedArrayBuffer` when the page is cross-origin isolated and falls back to `Transferable` `postMessage` otherwise. The bundled Ammo runtime is lazy-loaded, keeping the main-thread entry around 6 kB gzipped so worker-only apps do not load ~2 MB of Bullet onto the main thread.
 
-When you want an even smaller setup and do not need rigid-body-to-rigid-body contacts, `@moeru/three-mmd-physics-springbone` derives Verlet spring chains, damping, stiffness, swing limits, and sphere/capsule colliders directly from the PMX physics data with zero configuration. You can also supply a custom solver via `PhysicsService` and `createPhysicsPlugin()`.
+When you want an even smaller setup and do not need rigid-body-to-rigid-body contacts, `@moeru/three-mmd-physics-springbone` (~3.8 kB gzipped, backed by `@pixiv/three-vrm-springbone`) derives Verlet spring chains, damping, stiffness, swing limits, and sphere/capsule colliders directly from the PMX physics data with zero configuration. You can also supply a custom solver via `PhysicsService` and `createPhysicsPlugin()`.
 
 ## Comparison
 
@@ -108,9 +111,7 @@ Two other active libraries bring MMD to modern Three.js:
 | Physics | Opt-in plugins: Ammo (main thread or SAB/Transferable Worker) or SpringBone | `MMDPhysics` (global `Ammo`, optional Bullet WASM / Worker) | Pluggable `MmdPhysicsBackend` (custom Bullet default) |
 | Extras | Per-frame pose overrides, lazy-loaded Ammo, `mmd.dispose()` | VPD export (`MMDExporter`), r171 subpath layout | QDEF, VMD light tracks, PMM / `.x` / `.vac` parsers |
 
-Where `@moeru/three-mmd` is stronger: lightweight footprint with zero extra core dependencies, idiomatic Three.js API (`SkinnedMesh`, `AnimationMixer`, `MMDToonMaterial`), clean per-frame pose overrides, separate WebGL and WebGPU toon materials, and opt-in physics plugins including SpringBone and a lazy-loaded SAB Web Worker Ammo backend.
-
-Where it still has gaps: it does not ship a standalone WebGPU `MMDOutlineEffect`, VPD export, QDEF skinning, VMD light tracks, or PMM / `.x` / `.vac` parsing yet.
+In short, `@moeru/three-mmd` prioritizes a small dependency-free core, idiomatic Three.js APIs, and interactive character workflows over legacy addon compatibility or a standalone WASM engine. Its main gaps today are the lack of a WebGPU `MMDOutlineEffect`, VPD export, QDEF skinning, VMD light tracks, and PMM / `.x` / `.vac` parsing.
 
 ## Try it
 
